@@ -12,7 +12,7 @@ from decimal import Decimal
 
 def setup_style(root: tk.Tk) -> None:
     """Configure a modern, clean ttk theme for the whole app."""
-    root.configure(bg="#0f172a")  # dark slate background
+    root.configure(bg="#0f172a")  
 
     style = ttk.Style(root)
     try:
@@ -20,10 +20,10 @@ def setup_style(root: tk.Tk) -> None:
     except tk.TclError:
         pass
 
-    primary_color = "#0284c7"  # cyan-600
-    primary_hover = "#0369a1"  # cyan-700
-    bg_card = "#1e293b"        # slate-800
-    fg_text = "#e5e7eb"        # gray-200
+    primary_color = "#0284c7"  
+    primary_hover = "#0369a1"  
+    bg_card = "#1e293b"        
+    fg_text = "#e5e7eb"        
 
     style.configure(
         "TLabel",
@@ -183,7 +183,6 @@ def generate_bill_gui(
         c.drawRightString(380, y, f"SGST ({half_rate:.2f}%):")
         c.drawRightString(500, y, f"Rs. {half_amount:.2f}")
 
-    # Grand total after GST
     y -= 18
     c.setFont("Helvetica-Bold", 12)
     c.drawRightString(380, y, "Grand Total:")
@@ -271,11 +270,9 @@ def add_item_window():
                 f"Not enough balance.\nRequired: ₹{total_cost}\nAvailable: ₹{bank_balance}"
             )
             return
-        # 2. Margin logic (default 20%)
         margin = 20
         sell_price = round(price * (1 + margin/100), 2)
 
-        # 3. Insert NEW batch
         curr.execute("""
             INSERT INTO inventory_batches
             (product_id, buy_price, sell_price, quantity, purchase_date, expiry_date, margin_percent)
@@ -350,7 +347,6 @@ def delete_item_window():
         row=2, column=0, columnspan=2, pady=(15, 0)
     )
 
-
 def show_inventory_window():
     win = tk.Toplevel(root)
     win.title("Inventory")
@@ -413,12 +409,10 @@ def sell_items_window():
     ttk.Entry(container, textvariable=med_var).grid(row=2, column=1, padx=5, pady=5)
     ttk.Entry(container, textvariable=qty_var, width=8).grid(row=2, column=3, padx=5, pady=5)
 
-    # GST controls
     ttk.Label(container, text="GST % (total):").grid(row=3, column=0, padx=5, pady=5, sticky="e")
     gst_var = tk.StringVar(value="0")
     ttk.Entry(container, textvariable=gst_var, width=8).grid(row=3, column=1, padx=5, pady=5, sticky="w")
 
-    # Items list
     cols = ("name", "qty", "unit_price", "total")
     tree = ttk.Treeview(container, columns=cols, show="headings", height=8)
     for col in cols:
@@ -448,7 +442,6 @@ def sell_items_window():
             messagebox.showerror("Error", "Enter a valid medicine name and quantity.")
             return
 
-        # Get product ID
         curr.execute("SELECT product_id FROM products WHERE product_name=%s", (name,))
         res = curr.fetchone()
         if not res:
@@ -457,7 +450,6 @@ def sell_items_window():
 
         product_id = res[0]
 
-        # Use same batch logic as CLI: FIFO by expiry/purchase
         curr.execute(
             """
             SELECT batch_id, quantity, sell_price
@@ -509,7 +501,6 @@ def sell_items_window():
             messagebox.showerror("Error", f"Only {qty - remaining_qty} units available.")
             return
 
-        # Update bank balance
         curr.execute("SELECT account FROM bankings")
         total_balance = curr.fetchone()[0]
         curr.execute(
@@ -536,7 +527,6 @@ def sell_items_window():
             messagebox.showerror("Error", "No items in bill.")
             return
 
-        # Create invoice row
         curr.execute(
             "INSERT INTO invoices (customer_name, grand_total) VALUES (%s, %s)",
             (customer_name, 0),
@@ -544,7 +534,6 @@ def sell_items_window():
         conn.commit()
         invoice_no = curr.lastrowid
 
-        # GST handling
         try:
             gst_rate = float(gst_var.get())
         except ValueError:
@@ -561,7 +550,6 @@ def sell_items_window():
             sgst_amount = round(gst_amount - cgst_amount, 2)
             grand_total_with_gst = round(sub_total + gst_amount, 2)
 
-        # Update invoice with totals and GST breakdown
         curr.execute(
             """
             UPDATE invoices
